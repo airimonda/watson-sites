@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 6 — Disentangled Representation GANs</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --ink: #22262b;
+    --muted: #5a626d;
+    --accent: #2d5b8e;
+    --accent-soft: #e8eff7;
+    --border: #dde2e8;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+  }
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 2.5rem 1.5rem 2rem;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 .4rem; font-size: 1.9rem; }
+  header p { margin: 0; opacity: .85; font-style: italic; }
+  main {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+  }
+  nav.toc {
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.4rem;
+    margin-bottom: 2rem;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: .95rem;
+  }
+  nav.toc strong { display: block; margin-bottom: .4rem; color: var(--accent); }
+  nav.toc a { color: var(--ink); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+  section { margin-bottom: 2.5rem; }
+  h2 {
+    font-size: 1.45rem;
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: .3rem;
+    margin-top: 0;
+  }
+  h3 { font-size: 1.15rem; margin: 1.6rem 0 .5rem; }
+  p { margin: .7rem 0; }
+  ul { padding-left: 1.4rem; }
+  .formula {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: .8rem 1.1rem;
+    margin: 1rem 0;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 1.05rem;
+    overflow-x: auto;
+  }
+  .eqnum { float: right; color: var(--muted); font-size: .85rem; font-family: "Segoe UI", Arial, sans-serif; }
+  .figure {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem;
+    margin: 1.2rem 0;
+  }
+  .figure .caption {
+    font-size: .9rem;
+    color: var(--muted);
+    margin-top: .7rem;
+    font-style: italic;
+  }
+  .figbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: .9rem;
+  }
+  .figbar span {
+    padding: .35rem .7rem;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--accent-soft);
+    white-space: nowrap;
+  }
+  .figbar span.ent { background: #f3e2e2; border-color: #e0bcbc; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    background: var(--card);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: .95rem;
+  }
+  th, td { border: 1px solid var(--border); padding: .6rem .8rem; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); color: var(--accent); }
+  code, .codeblock {
+    font-family: Consolas, "Courier New", monospace;
+    background: #f0f2f5;
+    border-radius: 4px;
+  }
+  code { padding: .1rem .35rem; font-size: .9em; }
+  .codeblock {
+    display: block;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    font-size: .88rem;
+    line-height: 1.55;
+    margin: 1rem 0;
+    white-space: pre;
+  }
+  .hl { background: #fff3c4; display: inline; }
+  .note {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: .7rem 1rem;
+    margin: 1rem 0;
+    font-size: .95rem;
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+    padding: 1rem 0 2rem;
+    border-top: 1px solid var(--border);
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+  .refs { font-size: .9rem; }
+  .refs li { margin-bottom: .5rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Disentangled Representation GANs</h1>
+  <p>Chapter 6 — Advanced Deep Learning with TensorFlow 2 and Keras</p>
+</header>
+
+<main>
+
+<nav class="toc">
+  <strong>Contents</strong>
+  <a href="#intro">1. Introduction</a> &middot;
+  <a href="#disentangled">2. Disentangled Representations</a> &middot;
+  <a href="#infogan">3. InfoGAN</a> &middot;
+  <a href="#infogan-keras">4. InfoGAN in tf.keras</a> &middot;
+  <a href="#stackedgan">5. StackedGAN</a> &middot;
+  <a href="#stackedgan-keras">6. StackedGAN in tf.keras</a> &middot;
+  <a href="#conclusion">7. Conclusion</a> &middot;
+  <a href="#references">8. References</a>
+</nav>
+
+<section id="intro">
+  <h2>1. Introduction</h2>
+  <p>GANs can generate meaningful outputs by learning the data distribution, but there is no control over the attributes of the generated outputs. Conditional GAN (CGAN) and auxiliary classifier GAN (ACGAN) partially solve this: they condition the generator on a 100-dim noise code plus a one-hot label, so they can induce the generator to produce a specific MNIST digit. Other than the one-hot label, however, we have no other ways to control the properties of the generated outputs.</p>
+  <p>This chapter covers GAN variations that let us modify the generator outputs. For MNIST, apart from which digit to produce, we may want to control the writing style — the tilt or the width of the digit. In other words, GANs can learn <em>disentangled</em> latent codes or representations: a tensor that can change a specific feature or attribute of the output data while not affecting the other attributes.</p>
+  <p>The goals of the chapter are:</p>
+  <ul>
+    <li>The concepts of disentangled representations</li>
+    <li>The principles of both InfoGAN and StackedGAN</li>
+    <li>Implementation of both InfoGAN and StackedGAN using tf.keras</li>
+  </ul>
+</section>
+
+<section id="disentangled">
+  <h2>2. Disentangled Representations</h2>
+  <p>The original GAN generates meaningful outputs, but its attributes cannot be controlled. For example, a GAN trained on celebrity faces would produce new celebrity-looking people, but we cannot ask for a female celebrity with long black hair, a fair complexion, brown eyes, and who is smiling. The fundamental reason is that the 100-dim noise code entangles all of the salient attributes of the generator outputs.</p>
+  <p>If the representation were separated into entangled and disentangled interpretable latent code vectors, we could tell the generator what to synthesize. With disentangled codes we could indicate gender, hairstyle, facial expression, skin complexion, and eye color. The n-dim entangled code still represents all the other facial attributes we have not disentangled (face shape, facial hair, eye-glasses, for example). The concatenation of entangled and disentangled code vectors serves as the new input to the generator; its total dimension may not be 100.</p>
+
+  <div class="figure">
+    <div class="figbar">
+      <span class="ent">GAN: z (100-dim entangled code)</span>
+      <span>&rarr;</span>
+      <span>InfoGAN / disentangled variant: z (entangled) + c<sub>1</sub> + c<sub>2</sub> + &hellip; + c<sub>L</sub></span>
+      <span>&rarr;</span>
+      <span>Generator G(z, c)</span>
+    </div>
+    <div class="caption">Figure 6.1.1: The GAN with the entangled code and its variation with both entangled and disentangled codes. Shown in the context of celebrity face generation.</div>
+  </div>
+
+  <p>GANs with disentangled representations can be optimized the same way as a vanilla GAN, because the generator output can be represented as:</p>
+
+  <div class="formula"><span class="eqnum">Equation 6.1.1</span>
+    &#x1D4A2;(z, c) = &#x1D4A2;(<strong>z</strong>)
+  </div>
+
+  <p>The code z = (z, c) comprises two elements:</p>
+  <ul>
+    <li>An <strong>incompressible entangled noise code</strong> similar to GANs' z or noise vector.</li>
+    <li><strong>Latent codes</strong> c<sub>1</sub>, c<sub>2</sub>, &hellip;, c<sub>L</sub>, which represent the interpretable disentangled codes of the data distribution. Collectively, all latent codes are represented by c.</li>
+  </ul>
+  <p>For simplicity, all the latent codes are assumed to be independent:</p>
+
+  <div class="formula"><span class="eqnum">Equation 6.1.2</span>
+    p(c<sub>1</sub>, c<sub>2</sub>, &hellip;, c<sub>L</sub>) = &#x220F;<sub>i=1..L</sub> p(c<sub>i</sub>)
+  </div>
+
+  <p>The generator &#x1D4A2;(z, c) = &#x1D4A2;(<strong>z</strong>) receives both the incompressible noise code and the latent codes. From the point of view of the generator, optimizing z = (z, c) is the same as optimizing z. The generator network will simply <em>ignore</em> the constraint imposed by the disentangled codes. It learns the distribution p<sub>g</sub>(x | c) = p<sub>g</sub>(x), which practically defeats the objective of disentangled representations.</p>
+  <p>The key idea of InfoGAN is to force the GAN not to ignore the latent code c, by maximizing the mutual information between c and &#x1D4A2;(z, c).</p>
+</section>
+
+<section id="infogan">
+  <h2>3. InfoGAN</h2>
+  <p><em>InfoGAN: Interpretable Representation Learning by Information Maximizing Generative Adversarial Nets</em> [1] is an extension to GANs that learns disentangled representations in an unsupervised manner. To enforce the disentanglement of codes, InfoGAN adds a regularizer to the original loss function that maximizes the mutual information between the latent codes c and &#x1D4A2;(z, c):</p>
+
+  <div class="formula"><span class="eqnum">Equation 6.1.3</span>
+    I(c; &#x1D4A2;(z, c)) = I(c; &#x1D4A2;(<strong>z</strong>))
+  </div>
+
+  <p>This regularizer forces the generator to consider the latent codes when it formulates the function that synthesizes the fake images. In information theory, the mutual information is defined as:</p>
+
+  <div class="formula"><span class="eqnum">Equation 6.1.4</span>
+    I(c; &#x1D4A2;(z, c)) = H(c) &minus; H(c | &#x1D4A2;(z, c))
+  </div>
+
+  <p>where H(c) is the entropy of the latent code c, and H(c | &#x1D4A2;(z, c)) is the conditional entropy of c after observing the generator output. Entropy measures the uncertainty of a random variable or event: "the sun rises in the east" has low entropy, whereas winning the jackpot in the lottery has high entropy.</p>
+  <p>Maximizing the mutual information means minimizing H(c | &#x1D4A2;(z, c)) — decreasing the uncertainty in the latent code upon observing the generated output. In MNIST terms, the generator becomes more confident in synthesizing the digit 8 if it sees that it observed the digit 8.</p>
+  <p>However, H(c | &#x1D4A2;(z, c)) is hard to estimate because it requires the posterior P(c | &#x1D4A2;(z, c)) = P(c | x), which we do not have access to. The workaround is to estimate the lower bound of the mutual information using an auxiliary distribution Q(c | x):</p>
+
+  <div class="formula"><span class="eqnum">Equation 6.1.5</span>
+    I(c; &#x1D4A2;(z, c)) &ge; L<sub>I</sub>(&#x1D4A2;, Q) = E<sub>c~P(c), x~&#x1D4A2;(z,c)</sub>[log Q(c | x)] + H(c)
+  </div>
+
+  <p>In InfoGAN, H(c) is assumed to be a constant, so maximizing the mutual information is a matter of maximizing the expectation. The generator must be confident that it has generated an output with the specific attributes. The maximum value of the expectation is zero, so the maximum of the lower bound of mutual information is H(c). For discrete latent codes, Q(c | x) is represented by a softmax nonlinearity, and the expectation is the negative <code>categorical_crossentropy</code> loss in tf.keras. For a continuous code of one dimension, the loss is estimated as c log Q(c | x).</p>
+  <p>To complete the network, Q(c | x) is implemented as an auxiliary network <strong>Q</strong> attached to the second-to-last layer of the discriminator, which has minimal impact on the training of the original GAN.</p>
+
+  <div class="figure">
+    <div class="figbar">
+      <span>code z, c</span><span>&rarr; G</span><span>&rarr; x&prime; (fake data)</span><span>&rarr; D</span>
+      <span>real data X &rarr; D</span>
+      <span>D &rarr; Aux: categorical cross-entropy loss</span>
+      <span>D &rarr; binary cross-entropy loss</span>
+      <span>D &rarr; Q: MI loss (minimized)</span>
+    </div>
+    <div class="caption">Figure 6.1.2: Network diagram showing discriminator and generator training in InfoGAN. During generator training, the discriminator parameters are frozen but gradients are passed down to the generator.</div>
+  </div>
+
+  <h3>Loss functions</h3>
+  <p>Table 6.1.1 compares the loss functions of InfoGAN with GAN. The InfoGAN losses differ from GANs by an additional term, &minus;&lambda;&nbsp;I(c; &#x1D4A2;(z, c)), where &lambda; is a small positive constant. Minimizing the InfoGAN loss means minimizing the original GAN loss and maximizing the mutual information I(c; &#x1D4A2;(z, c)).</p>
+
+  <table>
+    <tr><th>Network</th><th>Loss functions</th><th>Number</th></tr>
+    <tr>
+      <td>GAN</td>
+      <td>
+        L<sup>(D)</sup> = &minus;E<sub>x~p<sub>data</sub></sub> log D(x) &minus; E<sub>z</sub> log(1 &minus; D(&#x1D4A2;(z)))<br><br>
+        L<sup>(G)</sup> = &minus;E<sub>z</sub> log D(&#x1D4A2;(z))
+      </td>
+      <td>4.1.1<br><br>4.1.5</td>
+    </tr>
+    <tr>
+      <td>InfoGAN</td>
+      <td>
+        L<sup>(D)</sup> = &minus;E<sub>x~p<sub>data</sub></sub> log D(x) &minus; E<sub>z,c</sub> log(1 &minus; D(&#x1D4A2;(z, c))) &minus; &lambda; I(c; &#x1D4A2;(z, c))<br><br>
+        L<sup>(G)</sup> = &minus;E<sub>z,c</sub> log D(&#x1D4A2;(z, c)) &minus; &lambda; I(c; &#x1D4A2;(z, c))<br><br>
+        For continuous codes, InfoGAN recommends &lambda; &lt; 1. In the example, &lambda; = 0.5. For discrete codes, InfoGAN recommends &lambda; = 1.
+      </td>
+      <td>6.1.1<br><br>6.1.2</td>
+    </tr>
+  </table>
+  <p class="note" style="font-size:.9rem">Table 6.1.1: A comparison between the loss functions of GAN and InfoGAN.</p>
+
+  <h3>Codes for MNIST</h3>
+  <p>Applied to MNIST, InfoGAN learns disentangled discrete and continuous codes that modify the generator output attributes. Like CGAN and ACGAN, a discrete code in the form of a 10-dim one-hot label specifies the digit to generate. Two continuous codes are added: one for controlling the angle of the writing style and another for adjusting the stroke width. The entangled code is retained with a smaller dimensionality to represent all other attributes.</p>
+
+  <div class="figure">
+    <div class="figbar">
+      <span>GAN</span>
+      <span class="ent">100-dim entangled code</span>
+    </div>
+    <div class="figbar" style="margin-top:.5rem">
+      <span>InfoGAN</span>
+      <span class="ent">62-dim entangled code</span>
+      <span>10-dim one-hot digit class</span>
+      <span>1-dim digit rotation</span>
+      <span>1-dim digit thickness</span>
+    </div>
+    <div class="caption">Figure 6.1.3: The codes for both GAN and InfoGAN in the context of the MNIST dataset.</div>
+  </div>
+</section>
+
+<section id="infogan-keras">
+  <h2>4. Implementation of InfoGAN in tf.keras</h2>
+  <p>To implement an InfoGAN on MNIST, some changes are made to the base code of the ACGAN. The generator concatenates both entangled (z noise code) and disentangled codes (one-hot label and continuous codes) to serve as input:</p>
+
+  <div class="codeblock"><span class="hl">inputs = [inputs, labels] + codes</span></div>
+
+  <p class="note" style="font-size:.9rem">Listing 6.1.1: infogan-mnist-6.1.1.py (highlighted line is specific to InfoGAN). The complete code is available on GitHub: PacktPublishing/Advanced-Deep-Learning-with-Keras.</p>
+
+  <p>The generator is a stack of BN&ndash;ReLU&ndash;Conv2DTranspose layers with layer filters [128, 64, 32, 1] and kernel size 5; the output activation is sigmoid instead of tanh in [1], since sigmoid converges easily. If labels are provided without codes, it behaves as ACGAN (z + one-hot labels); if codes are provided with labels, it behaves as InfoGAN (z + labels + codes 1 and 2). A default input is just the 100-dim noise (z-code).</p>
+
+  <p>The discriminator and Q network keep the original default GAN output plus three auxiliary outputs: the discrete code (one-hot label) softmax prediction, and the continuous code probabilities given the input MNIST digit image. The discriminator is a stack of LeakyReLU&ndash;Conv2D layers with filters [32, 64, 128, 256] (BN is not used, as the network does not converge with it). Its outputs are:</p>
+  <ul>
+    <li>The probability that the image is real (default output)</li>
+    <li>A 10-dim one-hot label prediction (softmax, as in ACGAN and InfoGAN)</li>
+    <li>A 1-dim continuous Q of the 1st code c given x (sigmoid activation)</li>
+    <li>A 1-dim continuous Q of the 2nd code c given x (sigmoid activation)</li>
+  </ul>
+
+  <div class="figure">
+    <div class="figbar">
+      <span>62-dim z-vector + 10-dim one-hot label + 1-dim code1 + 1-dim code2</span>
+      <span>&rarr; Concatenate</span>
+      <span>&rarr; Dense(7&times;7&times;128) &rarr; Reshape(7,7,128)</span>
+      <span>&rarr; BN-ReLU &rarr; Conv2DTranspose(128, 5, strides=2)</span>
+      <span>&rarr; BN-ReLU &rarr; Conv2DTranspose(64, 5, strides=2)</span>
+      <span>&rarr; BN-ReLU &rarr; Conv2DTranspose(32, 5)</span>
+      <span>&rarr; BN-ReLU &rarr; Conv2DTranspose(1, 5) &rarr; Sigmoid</span>
+    </div>
+    <div class="figbar" style="margin-top:.5rem">
+      <span>Image &rarr; Conv2D(32, 5, strides=2) &rarr; Conv2D(64, 5, strides=2) &rarr; Conv2D(128, 5, strides=2) &rarr; Conv2D(256, 5)</span>
+      <span>&rarr; Flatten &rarr; Dense(1) &rarr; Sigmoid: real or fake</span>
+      <span>&rarr; Auxiliary: Dense(128) &rarr; Dense(10) &rarr; Softmax: 10-dim label</span>
+      <span>&rarr; Q: Dense(1) &rarr; Sigmoid: code1, code2</span>
+    </div>
+    <div class="caption">Figure 6.1.4: The InfoGAN Keras model (generator above, discriminator with auxiliary and Q networks below).</div>
+  </div>
+
+  <p>Building the discriminator and adversarial models requires changes to the loss functions used. The original discriminator loss (<code>binary_crossentropy</code>), the <code>categorical_crossentropy</code> for the discrete code, and the <code>mi_loss</code> function for each continuous code comprise the overall loss function. Each loss is weighted 1.0, except <code>mi_loss</code>, which is weighted 0.5, corresponding to &lambda; = 0.5 for the continuous code.</p>
+
+  <p>Network parameters: batch size 64, 40,000 training steps, lr = 2e-4, decay = 6e-8. Training alternates between the discriminator (with real and fake images, one-hot labels and continuous codes) and the adversarial network (with fake images pretending to be real, labels and continuous codes). Sample generator outputs are saved every 500 steps using the <code>plot_images()</code> function in gan.py.</p>
+
+  <h3>Generator outputs of InfoGAN</h3>
+  <p>The InfoGAN is trained for 40,000 steps; the generator is then run using the saved <code>infogan_mnist.h5</code> model. Three validations are performed:</p>
+  <ol>
+    <li><strong>Discrete code:</strong> generate digits 0 to 9 by varying the discrete labels from 0 to 9, with both continuous codes set to zero (e.g. <code>python3 infogan-mnist-6.1.1.py --generator=infogan_mnist.h5 --digit=0 --code1=0 --code2=0</code>). The InfoGAN discrete code can control the digits produced by the generator (Figure 6.1.5).</li>
+    <li><strong>First continuous code:</strong> vary it from &minus;2.0 to 2.0 for digits 0 to 9, second code set to 0.0 (<code>--p1</code>). The first continuous code controls the <em>thickness</em> of the digit (Figure 6.1.6).</li>
+    <li><strong>Second continuous code:</strong> likewise varied from &minus;2.0 to 2.0, first code set to 0.0 (<code>--p2</code>). The second continuous code controls the <em>rotation angle (tilt)</em> of the writing style (Figure 6.1.7).</li>
+  </ol>
+  <p>InfoGAN thus expands the ability of conditional GANs such as CGAN and ACGAN: the network automatically learned two arbitrary codes that control specific attributes of the generator output. More continuous codes (beyond 2) could be added by augmenting the code list in Listings 6.1.1 to 6.1.4.</p>
+</section>
+
+<section id="stackedgan">
+  <h2>5. StackedGAN</h2>
+  <p>In the same spirit as InfoGAN, <em>Stacked Generative Adversarial Networks</em> (StackedGAN) [2] provides a method for disentangling latent representations to condition generator outputs — but it uses a different approach. Instead of learning how to condition the noise to produce the desired output, StackedGAN breaks down a GAN into a <em>stack</em> of GANs. Each GAN is trained independently in the usual discriminator-adversarial manner with its own latent code, using a pretrained encoder or classifier to aid in disentangling the latent codes.</p>
+
+  <p>In the context of hypothetical celebrity face generation, assume an Encoder network has been trained to classify celebrity faces. The Encoder is a stack of simple encoders, Encoder<sub>i</sub> where i = 0 &hellip; n&minus;1, corresponding to n features. Each encoder extracts certain facial features — for example, Encoder<sub>0</sub> may be the encoder for hairstyle features, Features<sub>1</sub>. All the simple encoders contribute to making the overall Encoder perform correct predictions. The idea behind StackedGAN: to build a GAN that generates fake celebrity faces, simply <em>invert</em> the Encoder. StackedGAN consists of a stack of simpler GANs, GAN<sub>i</sub>, each learning to invert the process of its corresponding Encoder<sub>i</sub>. For example, GAN<sub>0</sub> generates fake celebrity faces from fake hairstyle features — the inverse of the Encoder<sub>0</sub> process. Each GAN<sub>i</sub> uses a latent code z<sub>i</sub> that conditions its generator output (e.g. z<sub>0</sub> can alter the hairstyle from curly to wavy). The stack of GANs can also act as one to synthesize fake celebrity faces, completing the inverse process of the whole Encoder.</p>
+
+  <div class="figure">
+    <div class="figbar">
+      <span>Real celebrity faces</span> <span>&rarr; Encoder<sub>0</sub></span>
+      <span>&rarr; Hairstyle features</span> <span>&rarr; Encoder<sub>1</sub></span>
+      <span>&rarr; Gender features</span> <span>&rarr; Encoder<sub>2</sub></span>
+      <span>&rarr; Facial expression features</span> <span>&rarr; Encoder<sub>3</sub></span>
+      <span>&rarr; Label</span>
+    </div>
+    <div class="figbar" style="margin-top:.5rem">
+      <span>Celebrity face code z<sub>0</sub></span> <span>&rarr; GAN<sub>0</sub></span>
+      <span>&rarr; Hair code z<sub>1</sub> &rarr; GAN<sub>1</sub></span>
+      <span>&rarr; Gender code z<sub>2</sub> &rarr; GAN<sub>2</sub></span>
+      <span>&rarr; Expression code z<sub>3</sub> &rarr; GAN<sub>3</sub></span>
+      <span>&rarr; Fake celebrity faces</span>
+    </div>
+    <div class="caption">Figure 6.2.1: The basic idea of StackedGAN in the context of celebrity face generation. Assuming a hypothetical deep encoder network that can perform classification on celebrity faces, a StackedGAN simply inverts the process of the encoder.</div>
+  </div>
+</section>
+
+<section id="stackedgan-keras">
+  <h2>6. Implementation of StackedGAN in tf.keras</h2>
+  <p>Figure 6.2.2 shows the detailed network model. For conciseness only two encoder-GANs per stack are shown; the figure is just a repetition of an encoder-GAN, so understanding how to train one encoder-GAN extends to the rest. We assume the StackedGAN is designed for MNIST digit generation.</p>
+
+  <div class="figure">
+    <div class="figbar">
+      <span>Notation:</span>
+      <span>E = Encoder</span><span>D = Discriminator</span><span>G = Generator</span><span>Q = Q Network</span>
+      <span>L<sub>C</sub> = Conditional loss</span><span>L<sub>A</sub> = Adversarial loss</span><span>L<sub>E</sub> = Entropy loss</span>
+      <span>x = images, y = labels, f = features, z = codes</span><span>r = real, f = fake</span>
+    </div>
+    <div class="figbar" style="margin-top:.5rem">
+      <span>x<sub>r</sub> = f<sub>0r</sub> &rarr; E<sub>0</sub> &rarr; f<sub>1r</sub> &rarr; E<sub>1</sub> &rarr; y<sub>r</sub> = f<sub>2r</sub> (conditional losses L<sub>C0</sub>, L<sub>C1</sub>)</span>
+      <span>z<sub>0f</sub> + f<sub>1f</sub> &rarr; G<sub>0</sub> &rarr; x<sub>f</sub> = f<sub>0f</sub> &rarr; D<sub>0</sub> &rarr; Q<sub>0</sub> (L<sub>A0</sub>, L<sub>E0</sub>)</span>
+      <span>y<sub>f</sub> + z<sub>1f</sub> &rarr; G<sub>1</sub> &rarr; f<sub>1f</sub> &rarr; D<sub>1</sub> &rarr; Q<sub>1</sub> (L<sub>A1</sub>, L<sub>E1</sub>)</span>
+    </div>
+    <div class="caption">Figure 6.2.2: A StackedGAN comprises a stack of an encoder and a GAN. The encoder is pretrained to perform classification. Generator G<sub>1</sub> learns to synthesize f<sub>1f</sub> features conditioned on the fake label y<sub>f</sub> and latent code z<sub>1f</sub>. Generator G<sub>0</sub> produces fake images using both the fake features f<sub>1f</sub> and latent code z<sub>0f</sub>.</div>
+  </div>
+
+  <h3>The Encoder</h3>
+  <p>StackedGAN starts with an Encoder. It could be a trained classifier that predicts the correct labels; the intermediate features vector f<sub>1r</sub> is made available for GAN training. For MNIST, a CNN-based classifier (similar to Chapter 1) can be used. The encoder is a simple CNN-based classifier with a Dense layer extracting the 256-dim feature, and provides two output models, Encoder0 and Encoder1, both used to train the StackedGAN (Listing 6.2.1, <code>build_encoder(inputs, num_labels=10, feature1_dim=256)</code>: Encoder0 maps image to feature1; Encoder1 maps feature1 to labels).</p>
+
+  <h3>Loss functions</h3>
+  <p>Given the Encoder inputs x<sub>r</sub>, intermediate features f<sub>1r</sub> and labels y<sub>r</sub>, each GAN is trained in the usual discriminator–adversarial manner (Equations 6.2.1 to 6.2.5 in Table 6.2.1). Equations 6.2.1 and 6.2.2 are the usual generic GAN losses; StackedGAN adds two more: the Conditional and the Entropy losses.</p>
+
+  <table>
+    <tr><th>Network</th><th>Loss functions</th><th>Number</th></tr>
+    <tr>
+      <td>GAN</td>
+      <td>
+        L<sup>(D)</sup> = &minus;E<sub>x~p<sub>data</sub></sub> log D(x) &minus; E<sub>z</sub> log(1 &minus; D(&#x1D4A2;(z)))<br><br>
+        L<sup>(G)</sup> = &minus;E<sub>z</sub> log D(&#x1D4A2;(z))
+      </td>
+      <td>4.1.1<br><br>4.1.5</td>
+    </tr>
+    <tr>
+      <td>StackedGAN</td>
+      <td>
+        L<sub>i</sub><sup>(D)</sup> = &minus;E<sub>f<sub>i</sub>~p<sub>data</sub></sub> log D(f<sub>i</sub>) &minus; E<sub>f<sub>i+1</sub>~p<sub>data</sub>, z<sub>i</sub></sub> log(1 &minus; D(&#x1D4A2;(f<sub>i+1</sub>, z<sub>i</sub>)))<br><br>
+        L<sub>i</sub><sup>(G)adv</sup> = &minus;E<sub>f<sub>i+1</sub>~p<sub>data</sub>, z<sub>i</sub></sub> log D(&#x1D4A2;(f<sub>i+1</sub>, z<sub>i</sub>))<br><br>
+        L<sub>i</sub><sup>(G)cond</sup> = &Vert; E<sub>i</sub>(&#x1D4A2;(f<sub>i+1</sub>, z<sub>i</sub>)), f<sub>i</sub> &Vert;<sub>2</sub><br><br>
+        L<sub>i</sub><sup>(G)ent</sup> = &Vert; Q<sub>i</sub>(&#x1D4A2;(f<sub>i+1</sub>, z<sub>i</sub>)), z<sub>i</sub> &Vert;<sub>2</sub><br><br>
+        L<sub>i</sub><sup>(G)</sup> = &lambda;<sub>1</sub> L<sub>i</sub><sup>(G)adv</sup> + &lambda;<sub>2</sub> L<sub>i</sub><sup>(G)cond</sup> + &lambda;<sub>3</sub> L<sub>i</sub><sup>(G)ent</sup>,
+
+        where &lambda;<sub>1</sub>, &lambda;<sub>2</sub>, and &lambda;<sub>3</sub> are weights and i = Encoder and GAN id
+      </td>
+      <td>6.2.1<br><br>6.2.2<br><br>6.2.3<br><br>6.2.4<br><br>6.2.5</td>
+    </tr>
+  </table>
+  <p class="note" style="font-size:.9rem">Table 6.2.1: A comparison between the loss functions of GAN and StackedGAN. ~p<sub>data</sub> means sampling from the corresponding encoder data (input, feature, or output).</p>
+
+  <p><strong>Conditional loss</strong> (Equation 6.2.3): ensures that the generator does not ignore the input f<sub>i+1</sub> when synthesizing the output f<sub>i</sub> from the input noise code z<sub>i</sub>. The encoder E<sub>i</sub> must be able to recover the generator input by inverting the process of the generator; the difference between the generator input and the recovered input is measured by L2 or Euclidean distance (mean squared error, MSE). However, this loss introduces a new problem: the generator can ignore the input noise code z<sub>i</sub> and simply rely on f<sub>i+1</sub>.</p>
+
+  <p><strong>Entropy loss</strong> (Equation 6.2.4): ensures that the generator does not ignore the noise code z<sub>i</sub>. The Q network recovers the noise code from the output of the generator; the difference between the recovered noise and the input noise is again measured by L2 or Euclidean distance (MSE).</p>
+
+  <p><strong>Adversarial loss</strong>: the last loss function is similar to the usual GAN loss. It comprises the discriminator loss L<sub>i</sub><sup>(D)</sup> and the generator (through adversarial) loss L<sub>i</sub><sup>(G)adv</sup> (Figure 6.2.6).</p>
+
+  <p>In Equation 6.2.5, the weighted sum of the three generator losses is the final generator loss. In the presented Keras code, all the weights are set to 1.0, except for the entropy loss, which is set to <strong>10.0</strong>. In Equations 6.2.1&ndash;6.2.5, i refers to the encoder and GAN group ID or level. In the original paper, the network is first trained independently and then jointly: during independent training the encoder is trained first; during joint training, both real and fake data are used.</p>
+
+  <h3>Generators and discriminators</h3>
+  <p>The tf.keras implementation requires few changes to provide auxiliary points to access the intermediate features (Figures 6.2.7 and 6.2.8). Listing 6.2.2 builds two generators (gen0 and gen1):</p>
+  <ul>
+    <li><strong>gen1</strong> is made of three Dense layers (Dense(512, activation='relu') + BN, twice, then Dense(256, activation='relu')) with labels and the noise code z1f as inputs; the last layer generates the fake f1f feature:</li>
+  </ul>
+
+  <div class="codeblock">fake_feature1 = Dense(feature1_dim, activation='relu')(x)
+<span class="hl"># gen1: classes and noise (feature2 + z1) to feature1</span>
+gen1 = Model(inputs, fake_feature1, name='gen1')
+
+<span class="hl"># gen0: feature1 + z0 to feature0 (image)</span>
+gen0 = gan.generator(feature1, image_size, codes=z0)
+
+return gen0, gen1</div>
+
+  <p><strong>gen0</strong> is similar to other GAN generators and is instantiated with the generator builder in gan.py: Generator1 maps a 10-dim one-hot label + 50-dim z1 to a 256-dim feature1; Generator0 maps feature1 + 50-dim z0 through Dense(7&times;7&times;128), Reshape(7,7,128), BN-ReLU and Conv2DTranspose layers (128, 64, 32, 1; sigmoid output) to the fake image.</p>
+
+  <p>For the discriminators: <strong>dis0</strong> is similar to a GAN discriminator, except for the feature vector input and the auxiliary network Q<sub>0</sub> that recovers z<sub>0</sub>; it is created with the builder function in gan.py: <code>dis0 = gan.discriminator(inputs, num_codes=z_dim)</code>. The <strong>dis1</strong> discriminator is a three-layer MLP (Dense(256, activation='relu') twice, then Dense(1) + Sigmoid); its last layer discriminates between real and fake f<sub>1</sub>. The Q<sub>1</sub> network shares the first two layers of dis1, and its third layer (Dense(50) + Tanh) recovers z<sub>1</sub> (Listing 6.2.3, <code>build_discriminator(inputs, z_dim=50)</code>). After training, the generator outputs are evaluated to examine whether attributes of synthesized MNIST digits can be controlled in a similar manner to InfoGAN.</p>
+
+  <h3>Generator outputs of StackedGAN</h3>
+  <p>After training the StackedGAN for 10,000 steps, the Generator0 and Generator1 models are saved on files. Stacked together, they can synthesize fake images conditioned on the label and the noise codes z0 and z1. The generator can be qualitatively validated by:</p>
+  <ol>
+    <li><strong>Discrete labels:</strong> varying the discrete labels from 0 to 9 with both noise codes z0 and z1 sampled from a normal distribution with a mean of 0.5 and a standard deviation of 1.0 (Figure 6.2.9). The StackedGAN discrete code can control the digits produced by the generator.</li>
+    <li><strong>First noise code z0:</strong> varied as a constant vector from &minus;4.0 to 4.0 for digits 0 to 9, with z1 set to a zero vector (Figure 6.2.10). z0 appears to control the <em>thickness</em> of each digit.</li>
+    <li><strong>Second noise code z1:</strong> varied as a constant vector from &minus;1.0 to 1.0 for digits 0 to 9, with z0 set to a zero vector (Figure 6.2.11). z1 appears to control the <em>rotation (tilt)</em> and, to a certain extent, the <em>thickness of the stroke</em> of each digit.</li>
+  </ol>
+  <p>StackedGAN thus provides additional control over the attributes of the generator outputs: (label, which digit), (z0, digit thickness), and (z1, digit tilt). Possible further experiments include increasing the number of elements in the stack (from the current 2) and decreasing the dimension of codes z0 and z1, as in InfoGAN.</p>
+
+  <h3>Latent representations compared</h3>
+  <div class="figure">
+    <div class="figbar">
+      <span>GAN</span><span class="ent">100-dim entangled code</span>
+    </div>
+    <div class="figbar" style="margin-top:.5rem">
+      <span>InfoGAN</span><span class="ent">62-dim entangled code</span>
+      <span>10-dim one-hot digit class</span><span>1-dim digit rotation</span><span>1-dim digit thickness</span>
+    </div>
+    <div class="figbar" style="margin-top:.5rem">
+      <span>StackedGAN</span><span>10-dim one-hot digit class</span>
+      <span>50-dim z0 code (thickness)</span><span>50-dim z1 code (rotation)</span>
+    </div>
+    <div class="caption">Figure 6.2.12: Latent representations for different GANs.</div>
+  </div>
+</section>
+
+<section id="conclusion">
+  <h2>7. Conclusion</h2>
+  <p>The basic idea of disentangling codes is to put a constraint on the loss functions such that only specific attributes are affected by a code. Structure-wise, InfoGAN is easier to implement when compared to StackedGAN, and it is also faster to train.</p>
+  <p>In this chapter, we discussed how to disentangle the latent representations of GANs. InfoGAN maximizes the mutual information to force the generator to learn disentangled latent vectors. In the MNIST example, InfoGAN uses three representations and a noise code as inputs; the noise represents the rest of the attributes in the form of an entangled representation. StackedGAN approaches the problem differently: it uses a stack of encoder-GANs to learn how to synthesize fake features and images. The encoder is first trained to provide a dataset of features; then the encoder-GANs are trained jointly to learn how to use the noise code to control attributes of the generator output.</p>
+  <p>The next chapter introduces a new type of GAN that can generate new data in another domain — for example, transforming an image of a horse into an image of a zebra. This type of GAN can be trained without supervision and does not require paired sample data.</p>
+</section>
+
+<section id="references">
+  <h2>8. References</h2>
+  <ol class="refs">
+    <li>Xi Chen et al. InfoGAN: Interpretable Representation Learning by Information Maximizing Generative Adversarial Nets. Advances in Neural Information Processing Systems, 2016.</li>
+    <li>Xun Huang et al. Stacked Generative Adversarial Networks. IEEE Conference on Computer Vision and Pattern Recognition (CVPR). Vol. 2, 2017.</li>
+  </ol>
+</section>
+
+<footer>
+  Summary of Chapter 6, "Disentangled Representation GANs", from <em>Advanced Deep Learning with TensorFlow 2 and Keras</em>.
+</footer>
+
+</main>
+</body>
+</html>
