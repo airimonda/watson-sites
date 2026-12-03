@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz: Chapter 7 — Cross-Domain GANs</title>
+<style>
+  body { font-family: Georgia, serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #222; background: #fafafa; }
+  h1 { font-size: 1.6rem; border-bottom: 2px solid #444; padding-bottom: .4rem; }
+  h2 { font-size: 1.15rem; margin-top: 2rem; }
+  .intro { color: #555; }
+  .q { background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 1rem 1.2rem; margin: 1.2rem 0; }
+  .q p.question { font-weight: bold; margin: 0 0 .6rem 0; }
+  .q label { display: block; margin: .3rem 0; cursor: pointer; padding: .2rem .4rem; border-radius: 4px; }
+  .q label:hover { background: #eef; }
+  .q.correct { border-color: #2a2; }
+  .q.wrong { border-color: #c33; }
+  .answer { display: none; margin-top: .7rem; padding: .6rem .8rem; background: #f0f4f0; border-left: 4px solid #4a4; border-radius: 4px; }
+  .answer.show { display: block; }
+  .reveal { margin-top: .7rem; background: #eee; border: 1px solid #bbb; border-radius: 4px; padding: .3rem .8rem; cursor: pointer; font-family: inherit; font-size: .9rem; }
+  .reveal:hover { background: #ddd; }
+  .mark { font-weight: bold; }
+  sup, sub { line-height: 0; }
+  code { background: #f2f2f2; padding: 0 .3em; border-radius: 3px; font-size: .9em; }
+</style>
+</head>
+<body>
+
+<h1>Quiz: Chapter 7 — Cross-Domain GANs</h1>
+<p class="intro">Ten multiple-choice questions on CycleGAN, the forward cycle, PatchGAN, and MNIST-to-SVHN style transfer, based on <em>Advanced Deep Learning with TensorFlow 2 and Keras</em>, Chapter 7. Click an option to answer; click "Reveal answer" for the explanation.</p>
+
+<h2>Questions</h2>
+
+<div class="q" data-answer="B">
+  <p class="question">1. What function does the Forward Cycle GAN aim to learn?</p>
+  <label><input type="radio" name="q1" value="A"> A) x = G(y′)</label>
+  <label><input type="radio" name="q1" value="B"> B) y′ = G(x)</label>
+  <label><input type="radio" name="q1" value="C"> C) y = D<sub>y</sub>(x)</label>
+  <label><input type="radio" name="q1" value="D"> D) x′ = G(y)</label>
+  <button class="reveal">Reveal answer</button>
+  <div class="answer"><span class="mark">B.</span> Equation 7.1.1 states the objective of the Forward Cycle GAN is to learn y′ = G(x) (Equation 7.1.1).</div>
+</div>
+
+<div class="q" data-answer="C">
+  <p class="question">2. In Equation 7.1.1, what does the generator G do?</p>
+  <label><input type="radio" name="q1b" value="A"> A) It discriminates real from fake target data</label>
+  <label><input type="radio" name="q1b" value="B"> B) It converts target data y back to source data x</label>
+  <label><input type="radio" name="q1b" value="C"> C) It produces fake target data y′, converting data from the source domain x to the target domain y</label>
+  <label><input type="radio" name="q1b" value="D"> D) It computes the MSE loss between domains</label>
+  <button class="reveal">Reveal answer</button>
+  <div class="answer"><span class="mark">C.</span> Equation 7.1.1 is simply the generator G of fake target data y′; it converts data from the source domain x to the target domain y.</div>
+</div>
+
+<div class="q" data-answer="B">
+  <p class="question">3. The input to G in the Forward Cycle GAN is:</p>
+  <label><input type="radio" name="q3" value="A"> A) Real target data y</label>
+  <label><input type="radio" name="q3" value="B"> B) Real source data x</label>
+  <label><input type="radio" name="q3" value="C"> C) Fake target data y′</label>
+  <label><input type="radio" name="q3" value="D"> D) Noise from a latent space</label>
+  <button class="reveal">Reveal answer</button>
+  <div class="answer"><span class="mark">B.</span> In Figure 7.1.4, real source data X is fed to G, which outputs the fake target data y′ = G(x).</div>
+</div>
+
+<div class="q" data-answer="A">
+  <p class="question">4. The Forward Cycle GAN is described as being like:</p>
+  <label><input type="radio" name="q4" value="A"> A) A typical GAN from Chapter 4, made of a generator G and a discriminator D<sub>y</sub></label>
+  <label><input type="radio" name="q4" value="B"> B) An autoencoder with skip connections</label>
+  <label><input type="radio" name="q4" value="C"> C) A variational autoencoder</label>
+  <label><input type="radio" name="q4" value="D"> D) A pure regression network with no discriminator</label>
+  <button class="reveal">Reveal answer</button>
+  <div class="answer"><span class="mark">A.</span> Figure 7.1.5 shows it is like a typical GAN in Chapter 4, Generative Adversarial Networks (GANs), made of a generator G and a discriminator D<sub>y</sub>.</div>
+</div>
+
+<div class="q" data-answer="D">
+  <p class="question">5. How are the generator G and discriminator D<sub>y</sub> of the Forward Cycle GAN trained?</p>
+  <label><input type="radio" name="q5" value="A"> A) Jointly by supervised classification on labeled pairs</label>
+  <label><input type="radio" name="q5" value="B"> B) By backpropagating only the MSE loss</label>
+  <label><input type="radio" name="q5" value="C"> C) Separately, with no interaction</label>
+  <label><input type="radio" name="q5" value="D"> D) In the same adversarial manner as a typical GAN</label>
+  <button class="reveal">Reveal answer</button>
+  <div class="answer"><span class="mark">D.</span> G and D<sub>y</sub> can be trained in the same adversarial manner as a typical GAN.</div>
+</div>
+
+<div class="q" data-answer="C">
+  <p class="question">6. What kind of learning does the Forward Cycle GAN use?</p>
+  <label><input type="radio" name="q6" value="A"> A) Supervised learning on aligned image pairs</label>
+  <label><input type="radio" name="q6" value="B"> B) Reinforcement learning</label>
+  <label><input type="radio" name="q6" value="C"> C) Unsupervised learning using only real images x in the source domain and real images y in the target domain</label>
+  <label><input type="radio" name="q6" value="D"> D) Semi-supervised learning with a small labeled subset</label>
+  <button class="reveal">Reveal answer</button>
+  <div class="answer"><span class="mark">C.</span> Learning is unsupervised, capitalizing only on the available real images x in the source domain and real images y in the target domain.</div>
+</div>
+
+<div class="q" data-answer="B">
+  <p class="question">7. In Figure 7.1.5, the discriminator D<sub>y</sub> is trained against:</p>
+  <label><input type="radio" name="q7" value="A"> A) Only real target data y</label>
+  <label><input type="radio" name="q7" value="B"> B) Fake target data y′ and real target data y</label>
+  <label><input type="radio" name="q7" value="C"> C) Real source data x and fake source data x′</label>
+  <label><input type="radio" name="q7" value="D"> D) Only the generator's MSE loss</label>
+  <button class="reveal">Reveal answer</button>
+  <div class="answer"><span class="mark">B.</span> In Figure 7.1.5, discriminator D<sub>y</sub> is trained against fake and real target data (y′ and y), and points to an MSE loss.</div>
+</div>
+
+<div class="q" data-answer="A">
+  <p class="question">8. Which command trains the CycleGAN for colorization?</p>
+  <label><input type="radio" name="q8" value="A"> A) python3 cyclegan-7.1.1.py -c</label>
+  <label><input type="radio" name="q8" value="B"> B) python3 cyclegan-7.1.1.py --train</label>
+  <label><input type="radio" name="q8" value="C"> C) train --dataset=colorization cyclegan</label>
+  <label><input type="radio" name="q8" value="D"> D) python3 cyclegan-7.1.1.py --cifar10_g_source=cyclegan_cifar10-g_source.h5</label>
+  <button class="reveal">Reveal answer</button>
+  <div class="answer"><span class="mark">A.</span> The text says: to train the CycleGAN for colorization, the command is <code>python3 cyclegan-7.1.1.py -c</code>. (The --cifar10_g_source options are for running image translation with pretrained models.)</div>
+</div>
+
+<div class="q" data-answer="D">
+  <p class="question">9. The pretrained CycleGAN models with PatchGAN mentioned in the text are for which dataset?</p>
+  <label><input type="radio" name="q9" value="A"> A) MNIST</label>
+  <label><input type="radio" name="q9" value="B"> B) SVHN</label>
+  <label><input type="radio" name="q9" value="C"> C) ImageNet</label>
+  <label><input type="radio" name="q9" value="D"> D) CIFAR10</label>
+  <button class="reveal">Reveal answer</button>
+  <div class="answer"><span class="mark">D.</span> The reader can run image translation using pretrained models for CycleGAN with PatchGAN, e.g. <code>--cifar10_g_source=cyclegan_cifar10-g_source.h5</code> and <code>--cifar10_g_target=cyclegan_cifar10-g_target.h5</code> — CIFAR10 models.</div>
+</div>
+
+<div class="q" data-answer="C">
+  <p class="question">10. In the MNIST-to-SVHN experiment, what are the source and target domains?</p>
+  <label><input type="radio" name="q10" value="A"> A) Source: SVHN; target: MNIST</label>
+  <label><input type="radio" name="q10" value="B"> B) Source: CIFAR10; target: MNIST</label>
+  <label><input type="radio" name="q10" value="C"> C) Source: MNIST digits in grayscale; target: SVHN, whose style we want to borrow</label>
+  <label><input type="radio" name="q10" value="D"> D) Source: color photos; target: grayscale digits</label>
+  <button class="reveal">Reveal answer</button>
+  <div class="answer"><span class="mark">C.</span> MNIST digits in grayscale are the source data, and the goal is to borrow style from SVHN [1], the target data. The two domains are drastically different and their data are not aligned (Figure 7.1.15).</div>
+</div>
+
+<p id="score"></p>
+
+<script>
+(function () {
+  var questions = document.querySelectorAll('.q');
+  var answered = 0, correct = 0;
+  questions.forEach(function (q) {
+    var radios = q.querySelectorAll('input[type=radio]');
+    var revealBtn = q.querySelector('.reveal');
+    var answerBox = q.querySelector('.answer');
+    function showAnswer() { answerBox.classList.add('show'); }
+    radios.forEach(function (r) {
+      r.addEventListener('change', function () {
+        if (q.classList.contains('correct') || q.classList.contains('wrong')) return;
+        var picked = r.value;
+        var right = q.getAttribute('data-answer');
+        if (picked === right) { q.classList.add('correct'); correct++; }
+        else {
+          q.classList.add('wrong');
+          radios.forEach(function (o) {
+            if (o.value === right) { o.parentElement.style.background = '#dfd'; }
+          });
+        }
+        answered++;
+        var score = document.getElementById('score');
+        score.textContent = 'Score: ' + correct + ' of ' + answered + ' answered correct so far.';
+        showAnswer();
+      });
+    });
+    revealBtn.addEventListener('click', showAnswer);
+  });
+})();
+</script>
+
+</body>
+</html>
